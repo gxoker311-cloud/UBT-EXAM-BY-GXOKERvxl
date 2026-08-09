@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Gxoker UBT Exam </title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&family=Pyidaungsu:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', 'Pyidaungsu', sans-serif; }
+        body { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #1e293b; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 12px; }
+
+        /* 🏆 Glassmorphism Card Style */
+        .ubt-card { background: rgba(255, 255, 255, 0.98); border-radius: 24px; width: 100%; max-width: 480px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); overflow: hidden; display: flex; flex-direction: column; transition: all 0.3s ease; }
+        .header-banner img { width: 100%; height: auto; display: block; }
+        
+        .title-container { padding: 20px 20px 10px 20px; text-align: center; }
+        .title-text { font-size: 0.95rem; font-weight: 800; line-height: 1.5; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* 🚪 Welcome Screen */
+        .input-group { padding: 10px 25px 20px 25px; }
+        .info-label { font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 6px; }
+        .name-input { width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 14px; font-size: 1rem; font-weight: 700; color: #0f172a; outline: none; text-align: center; background: #f8fafc; transition: 0.2s; }
+        .name-input:focus { border-color: #3b82f6; background: #fff; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15); }
+
+        /* 📱 Screen Displays */
+        #welcome-screen, #exam-ui, #result-screen, #review-screen { width: 100%; display: none; }
+        #welcome-screen { display: block; }
+
+        #exam-ui { padding: 20px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 14px; margin-bottom: 10px; font-size: 12px; font-weight: 700; }
+        
+        .progress-box { width: 100%; height: 6px; background: #e2e8f0; border-radius: 10px; margin-bottom: 15px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 100%; background: #10b981; transition: width 1s linear, background 0.3s; }
+
+        .q-text { font-size: 14px; font-weight: 700; margin-bottom: 12px; line-height: 1.6; background: #f8fafc; padding: 16px; border-radius: 14px; border: 1px solid #e2e8f0; white-space: pre-line; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
+        
+        /* 🖼️ Responsive Image & Graph Container */
+        .q-img-box { display: none; width: 100%; max-height: 220px; background: #ffffff; border: 2px solid #3b82f6; border-radius: 14px; overflow: hidden; margin-bottom: 12px; position: relative; cursor: pointer; text-align: center; padding: 6px; }
+        .q-img-box img { max-width: 100%; max-height: 200px; width: auto; height: auto; object-fit: contain; border-radius: 8px; }
+        .zoom-hint { position: absolute; bottom: 6px; right: 10px; background: rgba(15, 23, 42, 0.75); color: #fff; font-size: 10px; padding: 3px 8px; border-radius: 6px; font-weight: 700; pointer-events: none; }
+
+        /* Options Style */
+        .answer-zone { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+        .opt-item { background: #fff; border: 2px solid #f1f5f9; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; font-size: 13px; font-weight: 700; transition: all 0.2s ease; }
+        .opt-item:hover { border-color: #cbd5e1; background: #f8fafc; }
+        .opt-item.active { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; transform: scale(1.01); }
+        .opt-num { width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-size: 11px; flex-shrink: 0; }
+        
+        /* Question Palette Dots */
+        .q-palette { display: flex; gap: 5px; justify-content: center; margin-bottom: 15px; flex-wrap: wrap; }
+        .q-dot { width: 26px; height: 26px; border-radius: 6px; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; cursor: pointer; background: #fff; }
+        .q-dot.active { border-color: #3b82f6; background: #3b82f6; color: white; }
+        .q-dot.done { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+
+        /* Navigation Buttons */
+        .nav-controls { display: flex; gap: 10px; margin-bottom: 12px; }
+        .btn-nav { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn-submit { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; width: 100%; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+
+        /* 🏆 Result Screen */
+        .result-main { padding: 0 25px 15px 25px; display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; }
+        .student-name { font-size: 1.3rem; font-weight: 800; color: #0f172a; line-height: 1.2; margin-bottom: 12px; word-break: break-word; }
+        .score-box { background: #ffffff; border: 2px solid #e2e8f0; padding: 10px 20px; border-radius: 16px; display: inline-block; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+        .score-display { font-size: 2.2rem; font-weight: 900; color: #2563eb; line-height: 1; }
+        
+        .photo-box { width: 95px; height: 115px; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .photo-box img { width: 100%; height: 100%; object-fit: contain; }
+        
+        .divider { height: 1px; background: #e2e8f0; margin: 0 25px 15px 25px; }
+        
+        .sub-scores-panel { margin: 0 25px 20px 25px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .sub-card { background: #f8fafc; border-radius: 14px; padding: 12px; border: 1px solid #e2e8f0; text-align: center; }
+        .sub-label { font-size: 0.75rem; font-weight: 700; color: #64748b; margin-bottom: 4px; }
+        .sub-value { font-size: 1.2rem; font-weight: 800; color: #0f172a; }
+        .time-value { color: #2563eb; }
+
+        .action-container { padding: 0 25px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; }
+        .btn-flat-3d { font-size: 1rem; font-weight: 800; text-align: center; padding: 14px; border-radius: 14px; cursor: pointer; background: #3b82f6; color: #ffffff; border: none; box-shadow: 0 6px 0 #1d4ed8; outline: none; transition: transform 0.1s; display: block; width: 100%; }
+        .btn-flat-3d:active { transform: translateY(4px); box-shadow: 0 2px 0 #1d4ed8; }
+        .btn-review { background: #0f172a; color: #ffffff; box-shadow: 0 6px 0 #000000; }
+
+        .badge-container { text-align: center; margin-bottom: 10px; }
+        .status-badge { color: #ffffff; font-weight: 800; font-size: 0.9rem; padding: 10px 30px; border-radius: 30px; display: inline-block; letter-spacing: 0.5px; }
+        .status-badge.pass { background: #10b981; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4); }
+        .status-badge.fail { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4); }
+
+        /* 🔍 Fullscreen Image Modal */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: 9999; justify-content: center; align-items: center; padding: 15px; }
+        .modal-overlay img { max-width: 95%; max-height: 85vh; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); object-fit: contain; }
+        .modal-close { position: absolute; top: 20px; right: 20px; color: white; font-size: 28px; font-weight: 800; cursor: pointer; background: rgba(255,255,255,0.2); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        /* 📝 Review Answers Screen Styling */
+        #review-screen { padding: 20px; max-height: 85vh; overflow-y: auto; }
+        .review-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 15px; margin-bottom: 15px; }
+        .review-q-title { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 10px; white-space: pre-line; line-height: 1.5; }
+        .review-img { max-width: 100%; max-height: 150px; object-fit: contain; border-radius: 8px; margin-bottom: 10px; border: 1px solid #cbd5e1; }
+        .review-opt { padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #e2e8f0; background: #fff; }
+        .review-opt.correct-ans { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+        .review-opt.wrong-user-ans { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+        .tag-badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 800; text-transform: uppercase; }
+        .tag-correct { background: #22c55e; color: #fff; }
+        .tag-wrong { background: #ef4444; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="ubt-card">
+        <div class="header-banner">
+            <img src="https://i.imgur.com/fq28vPm.jpeg" alt="Gxoker Banner">
+        </div>
+
+        <!-- 🚪 Step 1: Welcome Screen -->
+        <div id="welcome-screen">
+            <div class="title-container">
+                <div class="title-text">Gxoker စနစ်သစ် မေးခွန်းအတန်း </div>
+            </div>
+            <div class="input-group">
+                <div class="info-label">နာမည် / Student Name</div>
+                <input type="text" id="username-field" class="name-input" placeholder="သင့်နာမည်ကို ရိုက်ထည့်ပါ..." autocomplete="off">
+            </div>
+            <div class="action-container">
+                <button class="btn-flat-3d" onclick="startExam()">စာမေးပွဲစတင်ဖြေဆိုမည်</button>
+            </div>
+        </div>
+
+        <!-- 📱 Step 2: Live Exam Screen -->
+        <div id="exam-ui">
+            <div class="top-bar">
+                <div id="q-progress">READING (1/20)</div>
+                <div id="timer">20:00</div>
+            </div>
+            <div class="progress-box">
+                <div class="progress-fill" id="p-bar"></div>
+            </div>
+
+            <div class="q-palette" id="palette"></div>
+
+            <div class="q-text" id="q-text">Loading...</div>
+
+            <!-- 🖼️ Image Display Box -->
+            <div class="q-img-box" id="q-img-box" onclick="zoomImage()">
+                <img id="q-img" src="" alt="Question Image">
+                <div class="zoom-hint">🔍 ပုံကိုနှိပ်၍ အနီးကပ်ကြည့်ပါ</div>
+            </div>
+
+            <div class="answer-zone" id="ans-list"></div>
+            
+            <div class="nav-controls">
+                <button class="btn-nav" onclick="prevQ()">‹ ရှေ့သို့</button>
+                <button class="btn-nav" onclick="nextQ()">နောက်သို့ ›</button>
+            </div>
+            <button class="btn-submit" onclick="finish()">SUBMIT (အဖြေတင်သွင်းမည်)</button>
+        </div>
+
+        <!-- 🏆 Step 3: Result Screen -->
+        <div id="result-screen">
+            <div class="title-container">
+                <div class="title-text">Gxoker Exam စာမေးပွဲ ရလဒ်စာရွက်</div>
+            </div>
+
+            <div class="result-main">
+                <div class="info-pane">
+                    <div class="info-label">နာမည် / Student Name</div>
+                    <div class="student-name" id="res-name">-</div>
+                    
+                    <div class="info-label">ရရှိအမှတ် / Total Score</div>
+                    <div class="score-box">
+                        <div class="score-display" id="res-score">0/100</div>
+                    </div>
+                </div>
+
+                <div class="photo-pane">
+                    <div class="photo-box">
+                        <img src="https://i.imgur.com/sqGFBFw.jpeg" alt="HRDK Icon">
+                    </div>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="sub-scores-panel">
+                <div class="sub-card">
+                    <div class="sub-label">읽기 (Reading)</div>
+                    <div class="sub-value" id="read-score">0 / 100</div>
+                </div>
+                <div class="sub-card">
+                    <div class="sub-label">ကြာမြင့်ချိန် (Time)</div>
+                    <div class="sub-value time-value" id="time-taken">00:00</div>
+                </div>
+            </div>
+
+            <div class="badge-container">
+                <div class="status-badge" id="res-badge">-</div>
+            </div>
+
+            <div class="action-container">
+                <button class="btn-flat-3d btn-review" onclick="showReview()">အဖြေမှန်များ ပြန်ကြည့်မည် (Review)</button>
+                <button class="btn-flat-3d" onclick="location.reload()">ပြန်ဖြေရန် (Restart)</button>
+            </div>
+        </div>
+
+        <!-- 📝 Step 4: Review Answers Screen -->
+        <div id="review-screen">
+            <div class="title-container">
+                <div class="title-text">အဖြေမှန်များ စစ်ဆေးခြင်း (Review)</div>
+            </div>
+
+            <div id="review-content"></div>
+
+            <div class="action-container" style="padding:0; margin-top:15px;">
+                <button class="btn-flat-3d" onclick="closeReview()">ရလဒ်စာရွက်သို့ ပြန်သွားမည်</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔍 Fullscreen Image Modal -->
+    <div class="modal-overlay" id="img-modal" onclick="closeModal()">
+        <span class="modal-close">&times;</span>
+        <img id="modal-img" src="" alt="Zoomed Graph Image">
+    </div>
+
+<script>
+    // 📌 [G1 Config] Google Form Integration Settings
+    const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdFrnCOs3oteZ6TK4kfUX6-y96mLwI_hk86U5rp-mPUvY-qhQ/formResponse";
+    const ENTRY_NAME = "entry.762505424";
+    const ENTRY_SCORE = "entry.1863773241";
+
+    // 📌 [Questions Data] မေးခွန်း ၁ မှ ၂၀ စလုံး ပြည့်စုံစွာ ထည့်သွင်းထားသည်
+    const data = [
+        {
+            q: "1. 다음 그림을 보고 맞는 단어나 문장을 고르십시오.",
+            img: "https://i.imgur.com/VC9qDWG.jpeg",
+            a: ["보안경을 쓰고 용접하고 있습니다.", "안전모를 착용하고 청소하고 있습니다.", "방진마스크를 착용하고 페인트칠을 하고 있습니다.", "안전대를 매고 작업하고 있습니다."],
+            c: 3
+        },
+        {
+            q: "2. 다음 그림을 보고 맞는 단어나 문장을 고르십시오.",
+            img: "https://i.imgur.com/FfEqE5f.jpeg",
+            a: ["불량품을 수리하고 있습니다.", "완제품을 포장하고 있습니다.", "원자재를 운반하고 있습니다.", "폐기물을 분류하고 있습니다."],
+            c: 1
+        },
+        {
+            q: "3. 다음 단어와 관련 있는 것은 무엇입니까?\n[ 수송, 운반, 적재, 하역 ]",
+            img: null,
+            a: ["용접 작업", "가공 작업", "물류 작업", "도장 작업"],
+            c: 2
+        },
+        {
+            q: "4. 다음 단어의 반댓말은 무엇입니까?\n[ 정착하다 ]",
+            img: null,
+            a: ["이동하다", "거주하다", "적응하다", "체류하다"],
+            c: 0
+        },
+        {
+            q: "5. 빈칸에 들어갈 가장 알맞은 것을 고르십시오.\n\n컨베이어 벨트를 점검할 때는 반드시 전원 스위치를 내리고 '점검 중' 표지판을 ___________ 작업 중 기계가 작동하는 사고를 막아야 합니다.",
+            img: null,
+            a: ["제거하여", "폐기하여", "은폐하여", "부착하여"],
+            c: 3
+        },
+        {
+            q: "6. 빈칸에 들어갈 가장 알맞은 것을 고르십시오.\n\n바닥에 기름이 떨어져 있으면 미끄러져 넘어질 위험이 있습니다. ___________ 발견 즉시 걸레로 깨끗이 닦아내야 합니다.",
+            img: null,
+            a: ["따라서", "비록", "도리어", "하마터면"],
+            c: 0
+        },
+        {
+            q: "7. 빈칸에 들어갈 가장 알맞은 것을 고르십시오.\n\n작업을 진행할 때는 안전 수칙을 준수해야 합니다. 서두르다가 사고를 ___________ 차라리 시간이 조금 더 걸리더라도 신중하게 일하는 것이 좋습니다.",
+            img: null,
+            a: ["일으키도록", "일으키느니", "일으키자마자", "일으키는 대신"],
+            c: 1
+        },
+        {
+            q: "8. 빈칸에 들어갈 가장 알맞은 것을 고르십시오.\n\n밀폐된 공간에서 페인트칠을 할 때는 환기 장치를 가동하지 않으면 유해 가스에 ___________ 위험이 있으므로 주의하십시오.",
+            img: null,
+            a: ["감전될", "추락할", "중독될", "협착될"],
+            c: 2
+        },
+        {
+            q: "9. 다음 중 작업장 안전을 위해 지켜야 할 기본 수칙으로 가장 알맞은 것은 무엇입니까?",
+            img: null,
+            a: ["비상구 앞에는 물건을 쌓아 두어도 됩니다.", "기계에 이상이 생기면 즉시 전원을 끄고 점검합니다.", "정비 중인 기계의 '점검 중' 표지판은 떼어 놓습니다.", "보호구는 작업이 완전히 끝난 후에 착용합니다."],
+            c: 1
+        },
+        {
+            q: "10. 이 표지판이 뜻하는 것으로 알맞은 것은 무엇입니까?",
+            img: "https://i.imgur.com/SRS5hsD.jpeg",
+            a: ["물체가 위에서 떨어질 수 있으므로 머리를 조심하십시오.", "바닥이 미끄러우므로 천천히 이동하십시오.", "회전하는 기계 사이에 손이 끼일 수 있으므로 주의하십시오.", "높은 곳에서 떨어질 위험이 있으므로 안전대를 매십시오."],
+            c: 2
+        },
+        {
+            q: "11. 다음 그래프의 내용과 같은 것을 고르십시오.",
+            img: "https://i.imgur.com/b4F8aIM.jpeg",
+            a: ["퓰", "풀", "플", "푸"],
+            c: 1
+        },
+        {
+            q: "12. 다음 안내문의 내용과 같은 것은 무엇입니까?",
+            img: "https://i.imgur.com/Q2LeFBg.jpeg",
+            a: ["소독 작업을 하는 동안에도 방에 들어갈 수 있습니다.", "귀중품은 스스로 챙겨서 나가야 합니다.", "방에 있는 음식물은 밖으로 모두 버려야 합니다.", "소독 작업은 주말 오후에 진행됩니다."],
+            c: 1
+        },
+        {
+            q: "13. 다음 글을 읽고 무엇에 대한 글인지 고르십시오.\n\n한국에서는 추운 겨울을 나기 위해 김장이라는 풍습이 있습니다. 늦가을에 온 가족이나 마을 사람들이 모여 겨울 동안 먹을 많은 양의 김치를 한 번에 담근 후, 땅속에 묻은 항아리에 보관하여 장기간 보관하며 먹었습니다. 이는 추운 계절에 비타민을 섭취하기 위한 조상들의 지혜였습니다.",
+            img: null,
+            a: ["명절에 즐기는 민속놀이", "김장 풍습의 유래와 의미", "한국 전통 한옥의 구조", "한국의 장례 절차 안내"],
+            c: 1
+        },
+        {
+            q: "14. 다음 글을 읽고 무엇에 대한 글인지 고르십시오.\n\n근로자가 일을 하다가 다치거나 병에 걸렸을 때, 근로복지공단에 신청하여 치료비와 급여를 지급받는 제도가 있습니다. 이 제도를 통해 근로자는 치료 기간 동안 생계 불안 없이 치료에 전념할 수 있도록 보장받습니다.",
+            img: null,
+            a: ["산재보험의 역할과 보장", "최저임금의 산정 기준", "체류 자격 변경 방법", "연차 휴가 사용 절차"],
+            c: 0
+        },
+        {
+            q: "15. 다음 설명에 알맞은 어휘를 고르십시오.\n\n분진이나 먼지가 많이 발생하는 작업장에서 호흡기를 보호하기 위해 얼굴에 착용하는 보호구입니다.",
+            img: null,
+            a: ["귀마개", "보안경", "안전화", "방진마스크"],
+            c: 3
+        },
+        {
+            q: "16. 다음 설명에 알맞은 어휘를 고르십시오.\n\n한국에서 일하는 외국인 근로자가 질병이나 부상으로 인해 병원 진료를 받을 때, 진료비의 일부를 지원받을 수 있도록 의무적으로 가입해야 하는 사회보험입니다.",
+            img: null,
+            a: ["고용보험", "국민건강보험", "국민연금", "출국만기보험"],
+            c: 1
+        },
+        {
+            q: "17. 다음 글을 읽고 내용과 같은 것을 고르십시오.\n\n한국의 전통 음식 문화 중 하나인 ‘음식시의’나 ‘절식’은 계절에 따라 제철 재료를 활용해 특정한 날에 만들어 먹는 음식을 의미합니다. 예를 들어, 봄에는 화전을 만들어 먹으며 계절의 시작을 즐겼고, 동지에는 팥죽을 쑤어 먹으며 악귀를 쫓고 액운을 막고자 했습니다. 이러한 절식 문화는 단순히 영양을 섭취하는 것을 넘어 자연의 순리에 적응하고 액운을 물리치려는 주술적·의례적 의미를 담고 있습니다.",
+            img: null,
+            a: ["절식은 계절과 상관없이 아무 때나 만들어 먹는 음식입니다.", "화전은 추운 겨울을 견디기 위해 만들어 먹던 대표적인 음식입니다.", "전통 절식 문화는 영양 섭취 외에 다른 의미는 전혀 없었습니다.", "동지에는 팥죽을 먹으며 악귀를 막고자 하는 의미가 있었습니다."],
+            c: 3
+        },
+        {
+            q: "18. 다음 글을 읽고 내용과 같은 것을 고르십시오.\n\n한국의 전통 음악 중 하나인 ‘판소리’는 한 명의 소리꾼이 고수(북 치는 사람)의 북 장단에 맞추어 소리(노래), 아닐리(말), 너름새(몸짓)를 교대해 가며 이야기를 풀어가는 일종의 1인 극입니다. 판소리는 서민들의 삶과 애환, 유머를 담고 있어 조선 시대 이후 많은 사랑을 받아왔으며, 그 독창성과 예술성을 인정받아 유네스코 인류무형문화유산으로 지정되었습니다.",
+            img: null,
+            a: ["판소리에는 소리꾼 외에 북을 치는 ‘고수’가 함께 참여합니다.", "판소리는 여러 명의 가수가 동시에 합창하는 음악 형태입니다.", "판소리는 왕실의 귀족들만 즐기던 유일한 궁중 음악입니다.", "판소리는 예술성을 인정받지 못해 유네스코 유산으로 지정되지 않았습니다."],
+            c: 0
+        },
+        {
+            q: "19. 다음 설명에 알맞은 어휘를 고르십시오.\n\n외국인 근로자가 한국에 입국한 후 90일을 초과하여 체류하고자 할 때, 출입국·외국인관서에 관할 등록을 하고 발급받는 신분증입니다. 한국 내에서 신분을 증명하고 금융 거래나 통신 개통 시 필수적으로 사용됩니다.",
+            img: null,
+            a: ["여권", "외국인등록증", "운전면허증", "사업자등록증"],
+            c: 1
+        },
+        {
+            q: "20. 다음 설명에 알맞은 어휘를 고르십시오.\n\n사업장에서 작업자가 안전하게 일할 수 있도록 위험 요소를 제거하거나 완화하기 위해 설치하는 모든 종류의 장치를 뜻합니다. 차단봉, 비상정지 스위치, 안전덮개 등이 이에 해당합니다.",
+            img: null,
+            a: ["환기장치", "소화장치", "안전장치", "조명장치"],
+            c: 2
+        }
+    ];
+
+    let currentIndex = 0;
+    let userAns = Array(data.length).fill(null);
+    let totalTime = 1200; // 20 min
+    let timeLeft = totalTime;
+    let studentName = "";
+    let timerInterval;
+
+    function startExam() {
+        const inputVal = document.getElementById('username-field').value.trim();
+        if(inputVal === "") {
+            alert("ကျေးဇူးပြု၍ သင့်နာမည်ကို ရိုက်ထည့်ပါ!");
+            return;
+        }
+        studentName = inputVal;
+        document.getElementById('welcome-screen').style.display = 'none';
+        document.getElementById('exam-ui').style.display = 'block';
+        startTimer();
+        render();
+    }
+
+    function render() {
+        const item = data[currentIndex];
+        document.getElementById('q-progress').innerText = `READING (${currentIndex + 1}/${data.length})`;
+        document.getElementById('q-text').innerText = item.q;
+        
+        // 🖼️ Image Rendering
+        const imgBox = document.getElementById('q-img-box');
+        const qImg = document.getElementById('q-img');
+        if (item.img) {
+            qImg.src = item.img;
+            imgBox.style.display = "block";
+        } else {
+            imgBox.style.display = "none";
+        }
+
+        document.getElementById('ans-list').innerHTML = item.a.map((opt, i) => `
+            <div class="opt-item ${userAns[currentIndex] === i ? 'active' : ''}" onclick="pick(${i})">
+                <div class="opt-num">${i+1}</div>
+                <div>${opt}</div>
+            </div>
+        `).join('');
+
+        document.getElementById('palette').innerHTML = data.map((_, i) => `
+            <div class="q-dot ${i === currentIndex ? 'active' : ''} ${userAns[i] !== null ? 'done' : ''}" onclick="gotoQ(${i})">
+                ${i+1}
+            </div>
+        `).join('');
+    }
+
+    function zoomImage() {
+        const currentImgSrc = data[currentIndex].img;
+        if(currentImgSrc) {
+            document.getElementById('modal-img').src = currentImgSrc;
+            document.getElementById('img-modal').style.display = "flex";
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('img-modal').style.display = "none";
+    }
+
+    function pick(i) { 
+        userAns[currentIndex] = i; 
+        render(); 
+    }
+
+    function gotoQ(i) {
+        currentIndex = i;
+        render();
+    }
+
+    function nextQ() {
+        if (currentIndex < data.length - 1) { currentIndex++; render(); }
+    }
+
+    function prevQ() {
+        if (currentIndex > 0) { currentIndex--; render(); }
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            let m = Math.floor(timeLeft/60), s = timeLeft%60;
+            document.getElementById('timer').innerText = `${m}:${s<10?'0':''}${s}`;
+            
+            const pct = (timeLeft / totalTime) * 100;
+            const pBar = document.getElementById('p-bar');
+            pBar.style.width = pct + "%";
+            if(pct < 20) pBar.style.background = "#ef4444";
+            else if(pct < 50) pBar.style.background = "#f59e0b";
+
+            if(timeLeft <= 0) finish(true);
+        }, 1000);
+    }
+
+    function sendToGoogleForm(name, score) {
+        const formData = new FormData();
+        formData.append(ENTRY_NAME, name);
+        formData.append(ENTRY_SCORE, score);
+
+        fetch(GOOGLE_FORM_URL, { method: 'POST', mode: 'no-cors', body: formData })
+        .then(() => console.log("Form Submitted Successfully"))
+        .catch(err => console.error(err));
+    }
+
+    function finish(force = false) {
+        if(!force && !confirm("အဖြေကို တင်သွင်းမလား?")) return;
+        clearInterval(timerInterval);
+        
+        const timeUsedSeconds = totalTime - timeLeft;
+        const usedMins = Math.floor(timeUsedSeconds / 60);
+        const usedSecs = timeUsedSeconds % 60;
+        const formattedTimeUsed = `${usedMins < 10 ? '0' : ''}${usedMins}:${usedSecs < 10 ? '0' : ''}${usedSecs}`;
+
+        let correctCount = 0;
+        userAns.forEach((ans, idx) => {
+            if(ans === data[idx].c) correctCount++;
+        });
+
+        const finalScore = Math.round((correctCount / data.length) * 100);
+        
+        document.getElementById('res-name').innerText = studentName;
+        document.getElementById('res-score').innerText = `${finalScore}/100`;
+        document.getElementById('read-score').innerText = `${finalScore} / 100`;
+        document.getElementById('time-taken').innerText = formattedTimeUsed;
+        
+        const badge = document.getElementById('res-badge');
+        if(finalScore >= 60) {
+            badge.innerText = "အောင်မြင်ပါသည် (PASSED)";
+            badge.className = "status-badge pass";
+        } else {
+            badge.innerText = "ကျရှုံးပါသည် (FAILED)";
+            badge.className = "status-badge fail";
+        }
+
+        document.getElementById('exam-ui').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+
+        // 🟢 [G1 System] Google Form သို့ Name & Score လှမ်းပို့ခြင်း
+        sendToGoogleForm(studentName, `${finalScore}/100`);
+    }
+
+    // 📝 Review Answers Function
+    function showReview() {
+        document.getElementById('result-screen').style.display = 'none';
+        document.getElementById('review-screen').style.display = 'block';
+
+        const reviewContent = document.getElementById('review-content');
+        reviewContent.innerHTML = data.map((item, idx) => {
+            const userChoice = userAns[idx];
+            const correctChoice = item.c;
+            const isUserCorrect = userChoice === correctChoice;
+
+            return `
+                <div class="review-card">
+                    <div class="review-q-title">${item.q}</div>
+                    ${item.img ? `<img src="${item.img}" class="review-img">` : ''}
+                    <div style="margin-top:8px;">
+                        ${item.a.map((opt, optIdx) => {
+                            let optClass = "review-opt";
+                            let tag = "";
+
+                            if (optIdx === correctChoice) {
+                                optClass += " correct-ans";
+                                tag = `<span class="tag-badge tag-correct">အဖြေမှန် ✓</span>`;
+                            } else if (optIdx === userChoice && !isUserCorrect) {
+                                optClass += " wrong-user-ans";
+                                tag = `<span class="tag-badge tag-wrong">သင်ရွေးခဲ့သည် ✗</span>`;
+                            }
+
+                            return `
+                                <div class="${optClass}">
+                                    <span>${optIdx + 1}. ${opt}</span>
+                                    ${tag}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function closeReview() {
+        document.getElementById('review-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+    }
+</script>
+</body>
+</html>
